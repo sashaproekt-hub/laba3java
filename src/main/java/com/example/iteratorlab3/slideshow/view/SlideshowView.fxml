@@ -4,36 +4,31 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.iteratorlab3.slideshow.controller.SlideshowController">
-   <top>
-      <ToolBar prefHeight="40.0" prefWidth="200.0" BorderPane.alignment="CENTER">
-        <items>
-          <Button fx:id="openButton" mnemonicParsing="false" text="Открыть папку" />
-            <Separator orientation="VERTICAL" prefHeight="0.0" prefWidth="4.0" />
+<BorderPane prefHeight="500.0" prefWidth="700.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.iteratorlab3.slideshow.controller.SlideshowController">
+    <top>
+        <ToolBar>
+            <Button fx:id="openButton" onAction="#handleOpenFolder" text="Открыть папку" />
+            <Separator orientation="VERTICAL" />
             <Label fx:id="positionLabel" text="0 из 0" />
-            <Separator orientation="VERTICAL" prefHeight="0.0" prefWidth="3.0" />
-            <Label text="Фильтр " />
-            <ComboBox fx:id="filterCombo" onAction="#handleFilterChange" prefWidth="150.0" promptText="Выберите фильтр" />
-        </items>
-      </ToolBar>
-   </top>
-   <center>
-      <StackPane fx:id="imageContainer" prefHeight="150.0" prefWidth="200.0" BorderPane.alignment="CENTER">
-         <children>
-            <ImageView fx:id="imageView" fitHeight="303.0" fitWidth="552.0" pickOnBounds="true" preserveRatio="true" />
-         </children>
-      </StackPane>
-   </center>
-   <bottom>
-      <ToolBar prefHeight="44.0" prefWidth="600.0" BorderPane.alignment="CENTER">
-        <items>
-          <Button fx:id="firstButton" mnemonicParsing="false" onAction="#handleFirst" text="&lt;&lt;" />
-            <Button fx:id="prevButton" mnemonicParsing="false" onAction="#handlePrevious" text="&lt;" />
-            <Button fx:id="nextButton" mnemonicParsing="false" onAction="#handleNext" text="&gt;" />
-            <Button fx:id="lastButton" mnemonicParsing="false" text="&gt;&gt;" />
-            <Button fx:id="playButton" mnemonicParsing="false" onAction="#handleAutoPlay" text="Авто" />
-            <ComboBox fx:id="effectCombo" prefWidth="150.0" promptText="Эффект" />
-        </items>
-      </ToolBar>
-   </bottom>
+            <Separator orientation="VERTICAL" />
+            <Label text="Фильтр:" />
+            <ComboBox fx:id="filterCombo" onAction="#handleFilterChange" prefWidth="120.0" promptText="Выберите фильтр" />
+        </ToolBar>
+    </top>
+    <center>
+        <StackPane fx:id="imageContainer" style="-fx-background-color: black;">
+            <ImageView fx:id="imageView" fitHeight="400.0" fitWidth="600.0" preserveRatio="true" />
+        </StackPane>
+    </center>
+    <bottom>
+        <ToolBar>
+            <Button fx:id="firstButton" onAction="#handleFirst" text="<<" />
+            <Button fx:id="prevButton" onAction="#handlePrevious" text="&lt;" />
+            <Button fx:id="nextButton" onAction="#handleNext" text="&gt;" />
+            <Button fx:id="lastButton" onAction="#handleLast" text=">>" />
+            <Separator orientation="VERTICAL" />
+            <Button fx:id="playButton" onAction="#handleAutoPlay" text="▶ Авто" />
+            <ComboBox fx:id="effectCombo" prefWidth="120.0" promptText="Эффект" />
+        </ToolBar>
+    </bottom>
 </BorderPane>

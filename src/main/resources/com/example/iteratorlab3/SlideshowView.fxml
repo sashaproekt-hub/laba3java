@@ -8,7 +8,10 @@
     <top>
         <ToolBar prefHeight="40.0" prefWidth="200.0" BorderPane.alignment="CENTER">
             <items>
-                <Button fx:id="openButton" mnemonicParsing="false" text="Открыть папку" />
+                <Button fx:id="openButton"
+                        mnemonicParsing="false"
+                        text="Открыть папку"
+                        onAction="#handleOpenFolder" />
                 <Separator orientation="VERTICAL" prefHeight="0.0" prefWidth="4.0" />
                 <Label fx:id="positionLabel" text="0 из 0" />
                 <Separator orientation="VERTICAL" prefHeight="0.0" prefWidth="3.0" />
@@ -30,7 +33,10 @@
                 <Button fx:id="firstButton" mnemonicParsing="false" onAction="#handleFirst" text="&lt;&lt;" />
                 <Button fx:id="prevButton" mnemonicParsing="false" onAction="#handlePrevious" text="&lt;" />
                 <Button fx:id="nextButton" mnemonicParsing="false" onAction="#handleNext" text="&gt;" />
-                <Button fx:id="lastButton" mnemonicParsing="false" text="&gt;&gt;" />
+                <Button fx:id="lastButton"
+                        mnemonicParsing="false"
+                        onAction="#handleLast"
+                        text="&gt;&gt;" />
                 <Button fx:id="playButton" mnemonicParsing="false" onAction="#handleAutoPlay" text="Авто" />
                 <ComboBox fx:id="effectCombo" prefWidth="150.0" promptText="Эффект" />
             </items>

@@ -35,6 +35,7 @@ public class ImageCollection implements Aggregate {
 
     public void setFilter(List<String> extensions) {
         this.allowedExtensions = extensions;
+        // TODO: перезагрузить файлы с новым фильтром
     }
 
     public int size() {

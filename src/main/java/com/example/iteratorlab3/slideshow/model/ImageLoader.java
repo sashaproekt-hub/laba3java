@@ -9,7 +9,7 @@ public class ImageLoader {
         try (FileInputStream stream = new FileInputStream(file)) {
             return new Image(stream);
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Ошибка загрузки: " + file.getName());
             return null;
         }
     }

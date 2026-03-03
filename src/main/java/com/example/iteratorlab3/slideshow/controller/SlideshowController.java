@@ -6,6 +6,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.stage.DirectoryChooser;
+import javafx.stage.Window;
 import com.example.iteratorlab3.slideshow.model.ImageCollection;
 import com.example.iteratorlab3.slideshow.model.Iterator;
 import com.example.iteratorlab3.slideshow.model.ImageLoader;
@@ -32,6 +33,8 @@ public class SlideshowController {
 
     @FXML
     public void initialize() {
+        System.out.println("=== INITIALIZE ===");
+
         filterCombo.getItems().addAll("Все изображения", "Только JPG", "Только PNG");
         filterCombo.getSelectionModel().select(0);
 
@@ -41,13 +44,26 @@ public class SlideshowController {
 
     @FXML
     private void handleOpenFolder() {
+        System.out.println("🔥 handleOpenFolder ВЫЗВАН!");
+
         DirectoryChooser dc = new DirectoryChooser();
-        File dir = dc.showDialog(openButton.getScene().getWindow());
-        if (dir != null) {
-            collection = new ImageCollection(dir);
+        Window window = openButton.getScene().getWindow();
+        File selectedDir = dc.showDialog(window);
+
+        if (selectedDir != null) {
+            System.out.println("✅ Выбрана папка: " + selectedDir.getAbsolutePath());
+
+            collection = new ImageCollection(selectedDir);
             iterator = collection.getIterator();
-            updateImage();
-            updatePositionLabel();
+
+            if (collection.size() > 0) {
+                updateImage();
+                updatePositionLabel();
+            } else {
+                System.out.println("❌ В папке нет изображений");
+            }
+        } else {
+            System.out.println("❌ Папка не выбрана");
         }
     }
 
@@ -88,12 +104,12 @@ public class SlideshowController {
 
     @FXML
     private void handleAutoPlay() {
-        System.out.println("Авто");
+        System.out.println("▶ Авто");
     }
 
     @FXML
     private void handleFilterChange() {
-        System.out.println("Фильтр изменён");
+        System.out.println("🔽 Фильтр изменён");
     }
 
     private void updateImage() {

@@ -1,4 +1,3 @@
-
 package com.example.iteratorlab3.slideshow.app;
 
 import javafx.application.Application;
@@ -11,29 +10,22 @@ public class SlideshowApp extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        System.out.println("=== ДИАГНОСТИКА ===");
+        System.out.println("=== ЗАПУСК ПРИЛОЖЕНИЯ ===");
 
-        String path ="/com/example/iteratorlab3/SlideshowView.fxml";
-        System.out.println("Ищем FXML по пути: " + path);
+        // ✅ Правильный путь к FXML
+        String path = "/com/example/iteratorlab3/SlideshowView.fxml";
+        System.out.println("Загружаем FXML: " + path);
 
-        // Пробуем получить ресурс
-        java.net.URL resource = getClass().getResource(path);
-        System.out.println("Ресурс найден: " + resource);
+        FXMLLoader loader = new FXMLLoader();
+        loader.setLocation(getClass().getResource(path));
 
-        if (resource == null) {
-            System.out.println("ОШИБКА: FXML файл не найден!");
-            System.out.println("Проверь, что файл лежит в src/main/resources" + path);
-            return;
-        }
-
-        FXMLLoader loader = new FXMLLoader(resource);
         BorderPane root = loader.load();
         Scene scene = new Scene(root);
         stage.setTitle("Слайд-шоу");
         stage.setScene(scene);
         stage.show();
 
-        System.out.println("Программа успешно запущена!");
+        System.out.println("✅ Окно открыто");
     }
 
     public static void main(String[] args) {

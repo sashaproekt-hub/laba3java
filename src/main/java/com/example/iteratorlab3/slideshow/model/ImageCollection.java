@@ -91,4 +91,18 @@ public class ImageCollection implements Aggregate {
             return currentIndex;
         }
     }
+    public void applyFilter(File directory, List<String> extensions) {
+        this.allowedExtensions = extensions;
+        files.clear();
+        if (directory.exists() && directory.isDirectory()) {
+            File[] allFiles = directory.listFiles();
+            if (allFiles != null) {
+                for (File file : allFiles) {
+                    if (isImageFile(file)) {
+                        files.add(file);
+                    }
+                }
+            }
+        }
+    }
 }

@@ -9,154 +9,131 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.Window;
 import javafx.util.Duration;
+
 import com.example.iteratorlab3.slideshow.model.ImageCollection;
 import com.example.iteratorlab3.slideshow.model.Iterator;
 import com.example.iteratorlab3.slideshow.model.ImageLoader;
-
-import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import com.example.iteratorlab3.slideshow.model.ImageMetadataExtractor;
 
+import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+
 public class SlideshowController {
-    @FXML
-    private TextArea metadataArea;
-    @FXML
-    private ImageView imageView;
-    @FXML
-    private StackPane imageContainer;
-    @FXML
-    private Label positionLabel;
-    @FXML
-    private ComboBox<String> filterCombo;
-    @FXML
-    private ComboBox<String> effectCombo;
-    @FXML
-    private Button openButton, firstButton, prevButton, nextButton, lastButton, playButton;
-    @FXML
-    private Button rotateLeftButton, rotateRightButton;
+
+    @FXML private TextArea metadataArea;
+    @FXML private ImageView imageView;
+    @FXML private StackPane imageContainer;
+    @FXML private Label positionLabel;
+    @FXML private ComboBox<String> filterCombo;
+    @FXML private ComboBox<String> effectCombo;
+    @FXML private Button openButton, firstButton, prevButton, nextButton, lastButton, playButton;
+    @FXML private Button rotateLeftButton, rotateRightButton;
 
     private ImageCollection collection;
-    private Iterator iterator;
+    private Iterator<File> iterator;
     private File currentDirectory;
     private Timeline timeline;
 
     @FXML
     public void initialize() {
-        System.out.println("=== INITIALIZE ===");
-
-        // Настройка фильтров
         filterCombo.getItems().addAll("Все изображения", "Только JPG", "Только PNG");
         filterCombo.getSelectionModel().select(0);
 
-        // Настройка эффектов
         effectCombo.getItems().addAll("Нет эффекта", "Исчезание", "Сдвиг", "Масштабирование");
         effectCombo.getSelectionModel().select(0);
 
-        // Блокировка кнопок до выбора папки
         setNavigationButtonsDisabled(true);
     }
+
     @FXML
     private void handleRotateLeft() {
-        if (imageView.getImage() == null) return;
         imageView.setRotate(imageView.getRotate() - 90);
     }
 
     @FXML
     private void handleRotateRight() {
-        if (imageView.getImage() == null) return;
         imageView.setRotate(imageView.getRotate() + 90);
     }
 
     @FXML
     private void handleOpenFolder() {
-        System.out.println("🔥 handleOpenFolder ВЫЗВАН!");
-
         DirectoryChooser dc = new DirectoryChooser();
         Window window = openButton.getScene().getWindow();
         File selectedDir = dc.showDialog(window);
 
-        if (selectedDir != null) {
-            System.out.println("✅ Выбрана папка: " + selectedDir.getAbsolutePath());
-            currentDirectory = selectedDir;
+        if (selectedDir == null) return;
 
-            collection = new ImageCollection(selectedDir);
-            iterator = collection.getIterator();
+        currentDirectory = selectedDir;
+        collection = new ImageCollection(selectedDir);
+        iterator = collection.getIterator();
 
-            if (collection.size() > 0) {
-                updateImage();
-                updatePositionLabel();
-                setNavigationButtonsDisabled(false);
-            } else {
-                System.out.println("❌ В папке нет изображений");
-                imageView.setImage(null);
-                positionLabel.setText("0 из 0");
-                setNavigationButtonsDisabled(true);
-            }
-        } else {
-            System.out.println("❌ Папка не выбрана");
+        if (timeline != null) {
+            timeline.stop();
+            playButton.setText("▶ Авто");
         }
+
+        if (collection.size() == 0) {
+            imageView.setImage(null);
+            positionLabel.setText("0 из 0");
+            setNavigationButtonsDisabled(true);
+            return;
+        }
+
+        updateImage();
+        updatePositionLabel();
+        setNavigationButtonsDisabled(false);
     }
 
     @FXML
     private void handleFirst() {
-        if (iterator == null || collection == null) return;
         iterator.reset();
         updateImageWithEffect();
-        updatePositionLabel();
     }
 
     @FXML
     private void handlePrevious() {
-        if (iterator == null || collection == null) return;
         iterator.previous();
         updateImageWithEffect();
-        updatePositionLabel();
     }
 
     @FXML
     private void handleNext() {
-        if (iterator == null || collection == null) return;
         iterator.next();
         updateImageWithEffect();
-        updatePositionLabel();
     }
 
     @FXML
     private void handleLast() {
-        if (iterator == null || collection == null) return;
         int lastIndex = collection.size() - 1;
         while (iterator.getCurrentIndex() != lastIndex) {
             iterator.next();
         }
         updateImageWithEffect();
-        updatePositionLabel();
     }
 
     @FXML
     private void handleAutoPlay() {
-        if (collection == null || collection.size() == 0) return;
-
         if (timeline != null && timeline.getStatus() == Animation.Status.RUNNING) {
             timeline.stop();
             playButton.setText("▶ Авто");
-        } else {
-            timeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
-                handleNext();
-            }));
-            timeline.setCycleCount(Animation.INDEFINITE);
-            timeline.play();
-            playButton.setText("⏸ Пауза");
+            return;
         }
+
+        timeline = new Timeline(
+                new KeyFrame(Duration.seconds(2), e -> handleNext())
+        );
+        timeline.setCycleCount(Animation.INDEFINITE);
+        timeline.play();
+        playButton.setText("⏸ Пауза");
     }
 
     @FXML
     private void handleFilterChange() {
-        if (collection == null || currentDirectory == null) return;
+        if (collection == null) return;
 
         String selected = filterCombo.getValue();
-        List<String> extensions = new ArrayList<>();
+        List<String> extensions;
 
         switch (selected) {
             case "Только JPG":
@@ -169,37 +146,37 @@ public class SlideshowController {
                 extensions = Arrays.asList("jpg", "jpeg", "png", "gif", "bmp");
         }
 
-        // Применяем фильтр
         collection.applyFilter(currentDirectory, extensions);
         iterator = collection.getIterator();
 
-        if (collection.size() > 0) {
-            updateImageWithEffect();
-            updatePositionLabel();
-            setNavigationButtonsDisabled(false);
-        } else {
+        if (collection.size() == 0) {
             imageView.setImage(null);
             positionLabel.setText("0 из 0");
             setNavigationButtonsDisabled(true);
+            return;
         }
+
+        updateImageWithEffect();
+        setNavigationButtonsDisabled(false);
     }
 
     private void updateImage() {
-        if (iterator == null || collection == null) return;
+        File currentFile = collection.getFile(iterator.getCurrentIndex());
 
-        int currentIndex = iterator.getCurrentIndex();
-        File currentFile = collection.getFile(currentIndex);
-
-        if (currentFile != null) {
-            // ✅ ОДИН РАЗ объявляем переменную
+        try {
             Image image = ImageLoader.loadFromFile(currentFile);
             imageView.setImage(image);
-            imageView.setRotate(0); // сбрасываем поворот
+            imageView.setRotate(0);
 
-            // Добавляем метаданные
             String metadata = ImageMetadataExtractor.extractMetadata(currentFile);
             metadataArea.setText(metadata);
+        } catch (Exception e) {
+            // Если нужно — можно вывести в UI, например:
+            metadataArea.setText("Ошибка загрузки изображения:\n" + e.getMessage());
+            imageView.setImage(null);
         }
+
+        updatePositionLabel();
     }
 
     private void updateImageWithEffect() {
@@ -220,7 +197,6 @@ public class SlideshowController {
                 TranslateTransition tt = new TranslateTransition(Duration.millis(400), imageView);
                 tt.setFromX(-50);
                 tt.setToX(0);
-                tt.setCycleCount(1);
                 tt.play();
                 break;
 
@@ -236,7 +212,6 @@ public class SlideshowController {
     }
 
     private void updatePositionLabel() {
-        if (iterator == null || collection == null) return;
         int current = iterator.getCurrentIndex() + 1;
         int total = collection.size();
         positionLabel.setText(current + " из " + total);

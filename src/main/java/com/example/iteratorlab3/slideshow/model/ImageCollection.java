@@ -5,20 +5,24 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class ImageCollection implements Aggregate {
-    private List<File> files;
+public class ImageCollection implements Aggregate<File> {
+
+    private final List<File> files = new ArrayList<>();
     private List<String> allowedExtensions = Arrays.asList("jpg", "jpeg", "png", "gif", "bmp");
+    private File directory;
 
     public ImageCollection(File directory) {
-        files = new ArrayList<>();
-        if (directory.exists() && directory.isDirectory()) {
-            File[] allFiles = directory.listFiles();
-            if (allFiles != null) {
-                for (File file : allFiles) {
-                    if (isImageFile(file)) {
-                        files.add(file);
-                    }
-                }
+        this.directory = directory;
+        loadFiles();
+    }
+
+    private void loadFiles() {
+        files.clear();
+        File[] allFiles = directory.listFiles();
+
+        for (File file : allFiles) {
+            if (isImageFile(file)) {
+                files.add(file);
             }
         }
     }
@@ -35,7 +39,13 @@ public class ImageCollection implements Aggregate {
 
     public void setFilter(List<String> extensions) {
         this.allowedExtensions = extensions;
-        // TODO: перезагрузить файлы с новым фильтром
+        loadFiles();
+    }
+
+    public void applyFilter(File directory, List<String> extensions) {
+        this.directory = directory;
+        this.allowedExtensions = extensions;
+        loadFiles();
     }
 
     public int size() {
@@ -43,42 +53,38 @@ public class ImageCollection implements Aggregate {
     }
 
     public File getFile(int index) {
-        if (index >= 0 && index < files.size()) {
-            return files.get(index);
-        }
-        return null;
+        return files.get(index);
     }
 
     @Override
-    public Iterator getIterator() {
+    public Iterator<File> getIterator() {
         return new ImageIterator();
     }
 
-    private class ImageIterator implements Iterator {
+    private class ImageIterator implements Iterator<File> {
+
         private int currentIndex = 0;
 
         @Override
         public boolean hasNext() {
-            return !files.isEmpty();
+            return currentIndex < files.size() - 1;
         }
 
         @Override
-        public Object next() {
-            if (files.isEmpty()) return null;
+        public File next() {
             currentIndex = (currentIndex + 1) % files.size();
             return files.get(currentIndex);
         }
 
         @Override
-        public Object previous() {
-            if (files.isEmpty()) return null;
-            currentIndex = (currentIndex - 1 + files.size()) % files.size();
-            return files.get(currentIndex);
+        public boolean hasPrevious() {
+            return currentIndex > 0;
         }
 
         @Override
-        public boolean hasPrevious() {
-            return !files.isEmpty();
+        public File previous() {
+            currentIndex = (currentIndex - 1 + files.size()) % files.size();
+            return files.get(currentIndex);
         }
 
         @Override
@@ -89,20 +95,6 @@ public class ImageCollection implements Aggregate {
         @Override
         public int getCurrentIndex() {
             return currentIndex;
-        }
-    }
-    public void applyFilter(File directory, List<String> extensions) {
-        this.allowedExtensions = extensions;
-        files.clear();
-        if (directory.exists() && directory.isDirectory()) {
-            File[] allFiles = directory.listFiles();
-            if (allFiles != null) {
-                for (File file : allFiles) {
-                    if (isImageFile(file)) {
-                        files.add(file);
-                    }
-                }
-            }
         }
     }
 }

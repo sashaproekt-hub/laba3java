@@ -1,10 +1,16 @@
 package com.example.iteratorlab3.slideshow.model;
 
-public interface Iterator {
+public interface Iterator<T> {
+
     boolean hasNext();
-    Object next();
-    Object previous();
+
+    T next();
+
     boolean hasPrevious();
+
+    T previous();
+
     void reset();
+
     int getCurrentIndex();
 }

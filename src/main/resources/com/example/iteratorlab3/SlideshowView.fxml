@@ -25,17 +25,20 @@
         </StackPane>
     </center>
     <bottom>
-        <ToolBar prefHeight="44.0" prefWidth="600.0" BorderPane.alignment="CENTER">
-            <items>
-                <Button fx:id="firstButton" mnemonicParsing="false" onAction="#handleFirst" text="&lt;&lt;" />
-                <Button fx:id="prevButton" mnemonicParsing="false" onAction="#handlePrevious" text="&lt;" />
-                <Button fx:id="nextButton" mnemonicParsing="false" onAction="#handleNext" text="&gt;" />
-                <Button fx:id="lastButton" mnemonicParsing="false" onAction="#handleLast" text="&gt;&gt;" />
-                <Button fx:id="playButton" mnemonicParsing="false" onAction="#handleAutoPlay" text="Авто" />
-                <ComboBox fx:id="effectCombo" prefWidth="150.0" promptText="Эффект" />
-            <TextArea fx:id="metadataArea" prefHeight="53.0" prefWidth="249.0" />
-            </items>
-        </ToolBar>
-        
+        <VBox>
+            <ToolBar>
+                <Button fx:id="firstButton" onAction="#handleFirst" text="&lt;&lt;" />
+                <Button fx:id="prevButton" onAction="#handlePrevious" text="&lt;" />
+                <Button fx:id="nextButton" onAction="#handleNext" text="&gt;" />
+                <Button fx:id="lastButton" onAction="#handleLast" text="&gt;&gt;" />
+                <Separator orientation="VERTICAL" />
+                <Button fx:id="playButton" onAction="#handleAutoPlay" text="▶ Авто" />
+                <ComboBox fx:id="effectCombo" prefWidth="120.0" promptText="Эффект" />
+                <Separator orientation="VERTICAL" />
+                <Button fx:id="rotateLeftButton" onAction="#handleRotateLeft" text="↻" />
+                <Button fx:id="rotateRightButton" onAction="#handleRotateRight" text="↺" />
+               <TextArea fx:id="metadataArea" editable="false" prefHeight="39.0" prefRowCount="5" prefWidth="171.0" style="-fx-font-family: monospace;" wrapText="true" />
+            </ToolBar>
+        </VBox>
     </bottom>
 </BorderPane>

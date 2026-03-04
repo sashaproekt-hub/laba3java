@@ -34,6 +34,8 @@ public class SlideshowController {
     private ComboBox<String> effectCombo;
     @FXML
     private Button openButton, firstButton, prevButton, nextButton, lastButton, playButton;
+    @FXML
+    private Button rotateLeftButton, rotateRightButton;
 
     private ImageCollection collection;
     private Iterator iterator;
@@ -54,6 +56,17 @@ public class SlideshowController {
 
         // Блокировка кнопок до выбора папки
         setNavigationButtonsDisabled(true);
+    }
+    @FXML
+    private void handleRotateLeft() {
+        if (imageView.getImage() == null) return;
+        imageView.setRotate(imageView.getRotate() - 90);
+    }
+
+    @FXML
+    private void handleRotateRight() {
+        if (imageView.getImage() == null) return;
+        imageView.setRotate(imageView.getRotate() + 90);
     }
 
     @FXML
@@ -181,6 +194,7 @@ public class SlideshowController {
             // ✅ ОДИН РАЗ объявляем переменную
             Image image = ImageLoader.loadFromFile(currentFile);
             imageView.setImage(image);
+            imageView.setRotate(0); // сбрасываем поворот
 
             // Добавляем метаданные
             String metadata = ImageMetadataExtractor.extractMetadata(currentFile);
@@ -234,5 +248,7 @@ public class SlideshowController {
         nextButton.setDisable(disabled);
         lastButton.setDisable(disabled);
         playButton.setDisable(disabled);
+        rotateLeftButton.setDisable(disabled);
+        rotateRightButton.setDisable(disabled);
     }
 }

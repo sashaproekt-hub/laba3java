@@ -14,6 +14,7 @@ import com.example.iteratorlab3.slideshow.model.ImageCollection;
 import com.example.iteratorlab3.slideshow.model.Iterator;
 import com.example.iteratorlab3.slideshow.model.ImageLoader;
 import com.example.iteratorlab3.slideshow.model.ImageMetadataExtractor;
+import com.example.iteratorlab3.slideshow.model.EffectManager;
 
 import java.io.File;
 import java.util.Arrays;
@@ -93,12 +94,14 @@ public class SlideshowController {
 
     @FXML
     private void handlePrevious() {
+        //iterator.previous();
         iterator.previous();
         updateImageWithEffect();
     }
 
     @FXML
     private void handleNext() {
+        //iterator.next();
         iterator.next();
         updateImageWithEffect();
     }
@@ -182,33 +185,7 @@ public class SlideshowController {
     private void updateImageWithEffect() {
         updateImage();
 
-        String effect = effectCombo.getValue();
-        if (effect == null || "Нет эффекта".equals(effect)) return;
-
-        switch (effect) {
-            case "Исчезание":
-                FadeTransition ft = new FadeTransition(Duration.millis(400), imageView);
-                ft.setFromValue(0.3);
-                ft.setToValue(1.0);
-                ft.play();
-                break;
-
-            case "Сдвиг":
-                TranslateTransition tt = new TranslateTransition(Duration.millis(400), imageView);
-                tt.setFromX(-50);
-                tt.setToX(0);
-                tt.play();
-                break;
-
-            case "Масштабирование":
-                ScaleTransition st = new ScaleTransition(Duration.millis(400), imageView);
-                st.setFromX(0.8);
-                st.setFromY(0.8);
-                st.setToX(1.0);
-                st.setToY(1.0);
-                st.play();
-                break;
-        }
+        EffectManager.applyEffect(effectCombo.getValue(), imageView);
     }
 
     private void updatePositionLabel() {

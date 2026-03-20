@@ -1,13 +1,12 @@
 package com.example.iteratorlab3.slideshow.model;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class ImageCollection implements Aggregate<File> {
 
-    private final List<File> files = new ArrayList<>();
+    private final ArrayDeque<File> files = new ArrayDeque<>();
     private List<String> allowedExtensions = Arrays.asList("jpg", "jpeg", "png", "gif", "bmp");
     private File directory;
 
@@ -19,27 +18,16 @@ public class ImageCollection implements Aggregate<File> {
     private void loadFiles() {
         files.clear();
         File[] allFiles = directory.listFiles();
+        if (allFiles == null) return;
 
-        for (File file : allFiles) {
-            if (isImageFile(file)) {
-                files.add(file);
-            }
-        }
+        files.addAll(Arrays.stream(allFiles)
+                .filter(f -> allowedExtensions.stream().anyMatch(e -> f.getName().toLowerCase().endsWith("." + e)))
+                .collect(Collectors.toList()));
     }
 
-    private boolean isImageFile(File file) {
-        String name = file.getName().toLowerCase();
-        for (String ext : allowedExtensions) {
-            if (name.endsWith("." + ext)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public void setFilter(List<String> extensions) {
-        this.allowedExtensions = extensions;
-        loadFiles();
+    public int size() { return files.size(); }
+    public File getFile(int index) {
+        return new ArrayList<>(files).get(index);
     }
 
     public void applyFilter(File directory, List<String> extensions) {
@@ -48,53 +36,29 @@ public class ImageCollection implements Aggregate<File> {
         loadFiles();
     }
 
-    public int size() {
-        return files.size();
-    }
-
-    public File getFile(int index) {
-        return files.get(index);
-    }
-
     @Override
-    public Iterator<File> getIterator() {
-        return new ImageIterator();
-    }
+    public Iterator<File> getIterator() { return new ImageIterator(); }
 
     private class ImageIterator implements Iterator<File> {
-
         private int currentIndex = 0;
 
-        @Override
-        public boolean hasNext() {
-            return currentIndex < files.size() - 1;
-        }
+        @Override public boolean hasNext() { return !files.isEmpty(); }
 
         @Override
         public File next() {
             currentIndex = (currentIndex + 1) % files.size();
-            return files.get(currentIndex);
+            return getFile(currentIndex);
         }
 
-        @Override
-        public boolean hasPrevious() {
-            return currentIndex > 0;
-        }
+        @Override public boolean hasPrevious() { return !files.isEmpty(); }
 
         @Override
         public File previous() {
             currentIndex = (currentIndex - 1 + files.size()) % files.size();
-            return files.get(currentIndex);
+            return getFile(currentIndex);
         }
 
-        @Override
-        public void reset() {
-            currentIndex = 0;
-        }
-
-        @Override
-        public int getCurrentIndex() {
-            return currentIndex;
-        }
+        @Override public void reset() { currentIndex = 0; }
+        @Override public int getCurrentIndex() { return currentIndex; }
     }
 }

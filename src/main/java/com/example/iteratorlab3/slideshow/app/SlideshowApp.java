@@ -12,7 +12,6 @@ public class SlideshowApp extends Application {
     public void start(Stage stage) throws Exception {
         System.out.println("=== ЗАПУСК ПРИЛОЖЕНИЯ ===");
 
-        // ✅ Правильный путь к FXML
         String path = "/com/example/iteratorlab3/SlideshowView.fxml";
         System.out.println("Загружаем FXML: " + path);
 

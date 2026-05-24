@@ -174,7 +174,6 @@ public class SlideshowController {
             String metadata = ImageMetadataExtractor.extractMetadata(currentFile);
             metadataArea.setText(metadata);
         } catch (Exception e) {
-            // Если нужно — можно вывести в UI, например:
             metadataArea.setText("Ошибка загрузки изображения:\n" + e.getMessage());
             imageView.setImage(null);
         }
